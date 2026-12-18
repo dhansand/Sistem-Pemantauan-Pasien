@@ -10,6 +10,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.medremind.app.MedRemindApp
 import com.medremind.app.ui.RoleSelectionScreen
+import com.medremind.app.ui.MasukScreen
 import com.medremind.app.ui.dokter.*
 import com.medremind.app.ui.pasien.*
 import kotlinx.coroutines.CoroutineScope
@@ -25,7 +26,14 @@ fun MedRemindNavGraph(app: MedRemindApp) {
     val obatList by repository.getObatByPasien("p1").collectAsState(initial = emptyList())
     val resepList by repository.getResepByPasien("p1").collectAsState(initial = emptyList())
 
-    NavHost(navController = navController, startDestination = "role_selection") {
+    NavHost(navController = navController, startDestination = "masuk") {
+        composable("masuk") {
+            MasukScreen(
+                pasienList = pasienList,
+                onLoginDokter = { _ -> navController.navigate("dokter_dashboard") },
+                onLoginPasien = { pasienId -> navController.navigate("pasien_dashboard/$pasienId") }
+            )
+        }
         composable("role_selection") {
             RoleSelectionScreen(
                 onSelectDokter = { navController.navigate("dokter_dashboard") },

@@ -10,6 +10,15 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface MedRemindDao {
+    @Query("SELECT * FROM dokter")
+    fun getAllDokter(): Flow<List<DokterEntity>>
+
+    @Query("SELECT * FROM dokter WHERE id = :id")
+    suspend fun getDokterById(id: String): DokterEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertDokter(dokter: DokterEntity)
+
     @Query("SELECT * FROM pasien")
     fun getAllPasien(): Flow<List<PasienEntity>>
 
@@ -63,4 +72,7 @@ interface MedRemindDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertJadwalKontrol(jadwal: JadwalKontrolEntity)
+
+    @Query("SELECT COUNT(*) FROM jadwal_kontrol WHERE dokterId = :dokterId AND sesi = :sesi AND tanggalKontrol >= :startOfDay AND tanggalKontrol <= :endOfDay AND status != 'DIBATALKAN'")
+    suspend fun checkConflictJadwal(dokterId: String, sesi: String, startOfDay: Long, endOfDay: Long): Int
 }

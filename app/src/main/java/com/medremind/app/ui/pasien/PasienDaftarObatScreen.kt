@@ -13,23 +13,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.medremind.app.data.local.entity.ObatEntity
-import com.medremind.app.ui.components.StatusBadge
 import com.medremind.app.ui.theme.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PasienActionPlanScreen(
+fun PasienDaftarObatScreen(
     pasienId: String,
     obatList: List<ObatEntity>,
     onBack: () -> Unit,
-    onNavigateKonfirmasiDosis: (String) -> Unit
+    onNavigateDetailObat: (String) -> Unit
 ) {
     val patientObat = obatList.filter { it.pasienId == pasienId }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Action Plan & Jadwal Harian", fontWeight = FontWeight.Bold) },
+                title = { Text("Daftar Obat", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -53,7 +52,7 @@ fun PasienActionPlanScreen(
         ) {
             item {
                 Text(
-                    text = "Jadwal Konsumsi Hari Ini",
+                    text = "Jadwal Konsumsi Obat",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnSurface
@@ -67,19 +66,13 @@ fun PasienActionPlanScreen(
                     colors = CardDefaults.cardColors(containerColor = CardSurface)
                 ) {
                     Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Text(text = obat.namaObat, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                            StatusBadge(status = "Akan Datang")
-                        }
+                        Text(text = obat.namaObat, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(text = "Jam: ${obat.jamMinum}", fontSize = 14.sp, color = Primary, fontWeight = FontWeight.SemiBold)
                         Text(text = "Dosis: ${obat.dosis} (${obat.aturanKhusus})", fontSize = 14.sp, color = TextSecondary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        TextButton(onClick = { onNavigateKonfirmasiDosis(obat.id) }) {
-                            Text("Konfirmasi Dosis Sekarang →", color = Primary)
+                        TextButton(onClick = { onNavigateDetailObat(obat.id) }) {
+                            Text("Detail", color = Primary, fontWeight = FontWeight.Bold)
                         }
                     }
                 }

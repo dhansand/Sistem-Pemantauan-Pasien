@@ -5,6 +5,10 @@ import com.medremind.app.data.local.entity.*
 import kotlinx.coroutines.flow.Flow
 
 interface MedRemindRepository {
+    fun getAllDokter(): Flow<List<DokterEntity>>
+    suspend fun getDokterById(id: String): DokterEntity?
+    suspend fun insertDokter(dokter: DokterEntity)
+
     fun getAllPasien(): Flow<List<PasienEntity>>
     suspend fun getPasienById(id: String): PasienEntity?
     suspend fun insertPasien(pasien: PasienEntity)
@@ -27,9 +31,15 @@ interface MedRemindRepository {
     fun getJadwalKontrolByPasien(pasienId: String): Flow<List<JadwalKontrolEntity>>
     fun getAllJadwalKontrol(): Flow<List<JadwalKontrolEntity>>
     suspend fun insertJadwalKontrol(jadwal: JadwalKontrolEntity)
+
+    suspend fun checkConflictJadwal(dokterId: String, sesi: String, startOfDay: Long, endOfDay: Long): Boolean
 }
 
 class LocalMedRemindRepository(private val dao: MedRemindDao) : MedRemindRepository {
+    override fun getAllDokter(): Flow<List<DokterEntity>> = dao.getAllDokter()
+    override suspend fun getDokterById(id: String): DokterEntity? = dao.getDokterById(id)
+    override suspend fun insertDokter(dokter: DokterEntity) = dao.insertDokter(dokter)
+
     override fun getAllPasien(): Flow<List<PasienEntity>> = dao.getAllPasien()
     override suspend fun getPasienById(id: String): PasienEntity? = dao.getPasienById(id)
     override suspend fun insertPasien(pasien: PasienEntity) = dao.insertPasien(pasien)
@@ -52,4 +62,8 @@ class LocalMedRemindRepository(private val dao: MedRemindDao) : MedRemindReposit
     override fun getJadwalKontrolByPasien(pasienId: String): Flow<List<JadwalKontrolEntity>> = dao.getJadwalKontrolByPasien(pasienId)
     override fun getAllJadwalKontrol(): Flow<List<JadwalKontrolEntity>> = dao.getAllJadwalKontrol()
     override suspend fun insertJadwalKontrol(jadwal: JadwalKontrolEntity) = dao.insertJadwalKontrol(jadwal)
+
+    override suspend fun checkConflictJadwal(dokterId: String, sesi: String, startOfDay: Long, endOfDay: Long): Boolean {
+        return dao.checkConflictJadwal(dokterId, sesi, startOfDay, endOfDay) > 0
+    }
 }

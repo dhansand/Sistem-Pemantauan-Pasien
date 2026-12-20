@@ -2,6 +2,7 @@ package com.medremind.app.ui.pasien
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
@@ -16,21 +17,35 @@ import com.medremind.app.data.local.entity.PasienEntity
 import com.medremind.app.ui.components.*
 import com.medremind.app.ui.theme.*
 
+private data class JamObatItem(
+    val jam: String,
+    val obat: ObatEntity
+)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PasienDashboardScreen(
     pasienId: String,
     pasienList: List<PasienEntity>,
     obatList: List<ObatEntity>,
-    onNavigateActionPlan: () -> Unit,
+    onNavigateDaftarObat: () -> Unit,
     onNavigateDetailResep: () -> Unit,
-    onNavigateKonfirmasiDosis: (String) -> Unit,
+    onNavigateJadwalKontrol: (String) -> Unit,
     onNavigateRiwayat: (String) -> Unit,
     onNavigatePengaturan: (String, String) -> Unit
 ) {
     val pasien = pasienList.find { id -> id.id == pasienId } ?: pasienList.firstOrNull() ?: PasienEntity(pasienId, "Budi Santoso", "", "Diabetes", 88)
     val patientObat = obatList.filter { it.pasienId == pasien.id }
     val lowStockObat = patientObat.filter { it.stok <= 3 }
+
+    val jamObatList = remember(patientObat) {
+        patientObat.flatMap { obat ->
+            obat.jamMinum.split(",").mapNotNull { j ->
+                val trimmed = j.trim()
+                if (trimmed.isNotEmpty()) JamObatItem(trimmed, obat) else null
+            }
+        }.sortedBy { it.jam }
+    }
 
     Scaffold(
         topBar = {
@@ -77,12 +92,12 @@ fun PasienDashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Button(
-                        onClick = onNavigateActionPlan,
+                        onClick = onNavigateDaftarObat,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Primary)
                     ) {
-                        Text("Action Plan")
+                        Text("Daftar Obat")
                     }
                     OutlinedButton(
                         onClick = onNavigateDetailResep,
@@ -95,52 +110,61 @@ fun PasienDashboardScreen(
             }
 
             item {
-                OutlinedButton(
-                    onClick = { onNavigateRiwayat(pasien.id) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Cek Riwayat Kesehatan Saya", fontWeight = FontWeight.Bold, color = Primary)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(
+                        onClick = { onNavigateRiwayat(pasien.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Cek Riwayat Kesehatan Saya", fontWeight = FontWeight.Bold, color = Primary)
+                    }
+                    OutlinedButton(
+                        onClick = { onNavigateJadwalKontrol(pasien.id) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Jadwal Kontrol", fontWeight = FontWeight.Bold, color = Primary)
+                    }
                 }
             }
 
             item {
                 Text(
-                    text = "Daftar Obat Anda",
+                    text = "Daftar Pengingat Obat",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnSurface
                 )
             }
 
-            if (patientObat.isEmpty()) {
+            if (jamObatList.isEmpty()) {
                 item {
                     InfoCalloutBox(text = "Belum ada obat terjadwal.")
                 }
             } else {
-                items(patientObat.size) { index ->
-                    val obat = patientObat[index]
+                items(jamObatList) { item ->
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = CardDefaults.cardColors(containerColor = CardSurface)
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Text(text = obat.namaObat, fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                                StatusBadge(status = "Aktif")
-                            }
+                            Text(
+                                text = item.jam,
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = Primary
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
-                            Text(text = "Aturan: ${obat.aturanKhusus} · Jam: ${obat.jamMinum}", fontSize = 14.sp, color = TextSecondary)
-                            Spacer(modifier = Modifier.height(12.dp))
-                            PrimaryCapsuleButton(
-                                text = "Konfirmasi Minum & Ambil Foto Bukti",
-                                onClick = { onNavigateKonfirmasiDosis(obat.id) }
+                            Text(
+                                text = "${item.jam} · ${item.obat.namaObat} · ${item.obat.dosis}",
+                                fontSize = 14.sp,
+                                color = TextSecondary,
+                                fontWeight = FontWeight.Medium
                             )
                         }
                     }

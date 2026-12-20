@@ -17,7 +17,9 @@ import com.medremind.app.data.local.entity.LogKonsumsiEntity
 import com.medremind.app.data.local.entity.PasienEntity
 import com.medremind.app.ui.components.*
 import com.medremind.app.ui.theme.*
-
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -99,10 +101,57 @@ fun DokterRiwayatKesehatanScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Waktu: ${java.text.SimpleDateFormat("dd MMM yyyy, HH:mm", java.util.Locale.getDefault()).format(java.util.Date(log.waktuAktual))}",
+                                text = "Waktu: ${SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.getDefault()).format(Date(log.waktuAktual))}",
                                 fontSize = 13.sp,
                                 color = TextSecondary
                             )
+                        }
+                    }
+                }
+            }
+
+            item {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Jadwal Kontrol Pasien",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OnSurface
+                )
+            }
+
+            if (patientJadwal.isEmpty()) {
+                item {
+                    InfoCalloutBox(text = "Belum ada jadwal kontrol untuk pasien ini.")
+                }
+            } else {
+                items(patientJadwal) { jadwal ->
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = CardDefaults.cardColors(containerColor = CardSurface)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(Date(jadwal.tanggalKontrol)),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = OnSurface
+                                )
+                                StatusBadge(status = jadwal.status)
+                            }
+                            Spacer(modifier = Modifier.height(4.dp))
+                            if (jadwal.sesi.isNotBlank()) {
+                                Text(text = "Sesi: ${jadwal.sesi}", fontSize = 14.sp, color = Primary, fontWeight = FontWeight.SemiBold)
+                            }
+                            Text(text = "Lokasi: ${jadwal.lokasi}", fontSize = 13.sp, color = TextSecondary)
+                            if (jadwal.catatan.isNotBlank()) {
+                                Text(text = "Catatan: ${jadwal.catatan}", fontSize = 13.sp, color = TextSecondary)
+                            }
                         }
                     }
                 }

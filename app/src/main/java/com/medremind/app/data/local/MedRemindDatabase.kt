@@ -13,13 +13,14 @@ import kotlinx.coroutines.launch
 
 @Database(
     entities = [
+        DokterEntity::class,
         PasienEntity::class,
         ResepEntity::class,
         ObatEntity::class,
         LogKonsumsiEntity::class,
         JadwalKontrolEntity::class
     ],
-    version = 1,
+    version = 3,
     exportSchema = false
 )
 abstract class MedRemindDatabase : RoomDatabase() {
@@ -36,6 +37,7 @@ abstract class MedRemindDatabase : RoomDatabase() {
                     MedRemindDatabase::class.java,
                     "medremind_database"
                 )
+                    .fallbackToDestructiveMigration()
                     .addCallback(MedRemindDatabaseCallback())
                     .build()
                 INSTANCE = instance
@@ -54,26 +56,37 @@ abstract class MedRemindDatabase : RoomDatabase() {
             }
 
             private suspend fun populateInitialData(dao: MedRemindDao) {
+                val dokter1 = DokterEntity(
+                    id = "d1",
+                    nama = "Dr. dr. H. Hendra Sp.PD",
+                    spesialisasi = "Spesialis Penyakit Dalam",
+                    rumahSakit = "RS Hermina Yogyakarta | RSUP Dr. Sardjito | RS PKU Muhammadiyah"
+                )
+                dao.insertDokter(dokter1)
+
                 val pasien1 = PasienEntity(
                     id = "p1",
                     nama = "Budi Santoso",
                     tanggalLahir = "12 Mei 1968",
                     riwayatPenyakit = "Diabetes Tipe 2 · Hipertensi ringan",
-                    kepatuhanMingguan = 88
+                    kepatuhanMingguan = 88,
+                    dokterId = "d1"
                 )
                 val pasien2 = PasienEntity(
                     id = "p2",
                     nama = "Siti Aminah",
                     tanggalLahir = "24 Agustus 1975",
                     riwayatPenyakit = "Hipertensi · Kolesterol Tinggi",
-                    kepatuhanMingguan = 92
+                    kepatuhanMingguan = 92,
+                    dokterId = "d1"
                 )
                 val pasien3 = PasienEntity(
                     id = "p3",
                     nama = "Ahmad Hidayat",
                     tanggalLahir = "05 Januari 1982",
                     riwayatPenyakit = "Asma Bronkial",
-                    kepatuhanMingguan = 65
+                    kepatuhanMingguan = 65,
+                    dokterId = "d1"
                 )
 
                 dao.insertPasien(pasien1)
@@ -142,8 +155,11 @@ abstract class MedRemindDatabase : RoomDatabase() {
                     JadwalKontrolEntity(
                         id = "jk1",
                         pasienId = "p1",
+                        dokterId = "d1",
                         tanggalKontrol = now + 86400000 * 3,
-                        lokasi = "Poli Jantung & Metabolik RS Hermina",
+                        lokasi = "RS Hermina Yogyakarta",
+                        sesi = "13:00 - 14:00",
+                        catatan = "Bawa hasil lab terakhir dan cek tekanan darah",
                         status = "AKAN_DATANG"
                     )
                 )

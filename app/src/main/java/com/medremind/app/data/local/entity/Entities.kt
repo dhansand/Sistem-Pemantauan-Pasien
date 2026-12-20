@@ -3,13 +3,22 @@ package com.medremind.app.data.local.entity
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
+@Entity(tableName = "dokter")
+data class DokterEntity(
+    @PrimaryKey val id: String,
+    val nama: String,
+    val spesialisasi: String,
+    val rumahSakit: String
+)
+
 @Entity(tableName = "pasien")
 data class PasienEntity(
     @PrimaryKey val id: String,
     val nama: String,
     val tanggalLahir: String,
     val riwayatPenyakit: String,
-    val kepatuhanMingguan: Int
+    val kepatuhanMingguan: Int,
+    val dokterId: String = "d1"
 )
 
 @Entity(tableName = "resep")
@@ -51,5 +60,8 @@ data class JadwalKontrolEntity(
     val pasienId: String,
     val tanggalKontrol: Long,
     val lokasi: String,
-    val status: String
+    val status: String,
+    val dokterId: String = "",
+    val sesi: String = "",
+    val catatan: String = ""
 )

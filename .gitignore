@@ -1,0 +1,22 @@
+# Built application files
+*.apk
+*.ap_
+*.aab
+
+# JVM target
+.gradle/
+/build/
+/app/build/
+
+# Local configuration files
+local.properties
+
+# IDE specific files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.swp
+*.swo
+*.swn
+.navigation/

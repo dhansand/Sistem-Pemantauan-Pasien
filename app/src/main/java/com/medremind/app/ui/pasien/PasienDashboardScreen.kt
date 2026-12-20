@@ -3,6 +3,8 @@ package com.medremind.app.ui.pasien
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -22,7 +24,9 @@ fun PasienDashboardScreen(
     obatList: List<ObatEntity>,
     onNavigateActionPlan: () -> Unit,
     onNavigateDetailResep: () -> Unit,
-    onNavigateKonfirmasiDosis: (String) -> Unit
+    onNavigateKonfirmasiDosis: (String) -> Unit,
+    onNavigateRiwayat: (String) -> Unit,
+    onNavigatePengaturan: (String, String) -> Unit
 ) {
     val pasien = pasienList.find { id -> id.id == pasienId } ?: pasienList.firstOrNull() ?: PasienEntity(pasienId, "Budi Santoso", "", "Diabetes", 88)
     val patientObat = obatList.filter { it.pasienId == pasien.id }
@@ -32,6 +36,15 @@ fun PasienDashboardScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Dashboard Pasien", fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = { onNavigatePengaturan(pasien.id, pasien.nama) }) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Pengaturan",
+                            tint = OnSurface
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Surface)
             )
         },
@@ -69,15 +82,27 @@ fun PasienDashboardScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Primary)
                     ) {
-                        Text("Action Plan Harian")
+                        Text("Action Plan")
                     }
                     OutlinedButton(
                         onClick = onNavigateDetailResep,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Foto Resep Apotek", color = Primary)
+                        Text("Resep Apotek", color = Primary)
                     }
+                }
+            }
+
+            item {
+                OutlinedButton(
+                    onClick = { onNavigateRiwayat(pasien.id) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    shape = RoundedCornerShape(12.dp)
+                ) {
+                    Text("Cek Riwayat Kesehatan Saya", fontWeight = FontWeight.Bold, color = Primary)
                 }
             }
 

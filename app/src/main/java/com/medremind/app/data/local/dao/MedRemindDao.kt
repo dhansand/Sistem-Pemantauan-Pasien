@@ -22,11 +22,17 @@ interface MedRemindDao {
     @Query("SELECT * FROM resep WHERE pasienId = :pasienId")
     fun getResepByPasien(pasienId: String): Flow<List<ResepEntity>>
 
+    @Query("SELECT * FROM resep")
+    fun getAllResep(): Flow<List<ResepEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertResep(resep: ResepEntity)
 
     @Query("SELECT * FROM obat WHERE pasienId = :pasienId")
     fun getObatByPasien(pasienId: String): Flow<List<ObatEntity>>
+
+    @Query("SELECT * FROM obat")
+    fun getAllObat(): Flow<List<ObatEntity>>
 
     @Query("SELECT * FROM obat WHERE id = :id")
     suspend fun getObatById(id: String): ObatEntity?
@@ -40,6 +46,9 @@ interface MedRemindDao {
     @Query("SELECT * FROM log_konsumsi WHERE pasienId = :pasienId")
     fun getLogKonsumsiByPasien(pasienId: String): Flow<List<LogKonsumsiEntity>>
 
+    @Query("SELECT * FROM log_konsumsi")
+    fun getAllLogKonsumsi(): Flow<List<LogKonsumsiEntity>>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLogKonsumsi(log: LogKonsumsiEntity)
 
@@ -48,6 +57,9 @@ interface MedRemindDao {
 
     @Query("SELECT * FROM jadwal_kontrol WHERE pasienId = :pasienId")
     fun getJadwalKontrolByPasien(pasienId: String): Flow<List<JadwalKontrolEntity>>
+
+    @Query("SELECT * FROM jadwal_kontrol")
+    fun getAllJadwalKontrol(): Flow<List<JadwalKontrolEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertJadwalKontrol(jadwal: JadwalKontrolEntity)

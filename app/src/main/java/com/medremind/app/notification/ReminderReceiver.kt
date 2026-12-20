@@ -12,7 +12,8 @@ import com.medremind.app.MainActivity
 
 class ReminderReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        val namaObat = intent.getStringExtra("NAMA_OBAT") ?: "Obat Anda"
+        val title = intent.getStringExtra("TITLE") ?: "Waktunya MedRemind"
+        val message = intent.getStringExtra("MESSAGE") ?: "Anda memiliki pengingat kesehatan baru."
         val channelId = "med_remind_channel"
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -20,10 +21,10 @@ class ReminderReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 channelId,
-                "Pengingat Minum Obat",
+                "Pengingat MedRemind",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Notifikasi pengingat waktu minum obat"
+                description = "Notifikasi pengingat waktu minum obat dan jadwal kontrol"
             }
             notificationManager.createNotificationChannel(channel)
         }
@@ -40,8 +41,8 @@ class ReminderReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Waktunya Minum Obat!")
-            .setContentText("Sudah waktunya minum $namaObat. Jangan lupa konfirmasi dan ambil foto bukti.")
+            .setContentTitle(title)
+            .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

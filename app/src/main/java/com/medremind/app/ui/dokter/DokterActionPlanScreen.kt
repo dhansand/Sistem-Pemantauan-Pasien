@@ -14,7 +14,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.medremind.app.data.local.entity.ObatEntity
 import com.medremind.app.data.local.entity.PasienEntity
-import com.medremind.app.data.local.entity.ResepEntity
 import com.medremind.app.ui.components.*
 import com.medremind.app.ui.theme.*
 
@@ -24,14 +23,14 @@ fun DokterActionPlanScreen(
     pasienId: String,
     pasienList: List<PasienEntity>,
     obatList: List<ObatEntity>,
-    resepList: List<ResepEntity>,
     onNavigateInputObat: (String) -> Unit,
     onNavigateKirimPengingat: (String) -> Unit,
+    onNavigateInputJadwal: (String) -> Unit,
+    onNavigateRiwayat: (String) -> Unit,
     onBack: () -> Unit
 ) {
     val pasien = pasienList.find { it.id == pasienId } ?: PasienEntity(pasienId, "Pasien", "-", "Belum ada riwayat", 80)
     val patientObat = obatList.filter { it.pasienId == pasienId }
-    val patientResep = resepList.filter { it.pasienId == pasienId }
 
     Scaffold(
         topBar = {
@@ -93,14 +92,36 @@ fun DokterActionPlanScreen(
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = Primary)
                     ) {
-                        Text("Input Obat & Resep")
+                        Text("Input Obat")
                     }
                     OutlinedButton(
                         onClick = { onNavigateKirimPengingat(pasienId) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Kirim Pengingat", color = Primary)
+                        Text("Kirim Pesan", color = Primary)
+                    }
+                }
+            }
+
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { onNavigateInputJadwal(pasienId) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Atur Jadwal Kontrol", color = Primary)
+                    }
+                    OutlinedButton(
+                        onClick = { onNavigateRiwayat(pasienId) },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Cek Riwayat", color = Primary)
                     }
                 }
             }

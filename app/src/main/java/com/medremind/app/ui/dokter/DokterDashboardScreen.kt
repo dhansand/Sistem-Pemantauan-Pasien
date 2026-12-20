@@ -6,8 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,14 +17,14 @@ import androidx.compose.ui.unit.sp
 import com.medremind.app.data.local.entity.PasienEntity
 import com.medremind.app.ui.components.*
 import com.medremind.app.ui.theme.*
-import kotlinx.coroutines.flow.flowOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokterDashboardScreen(
     pasienList: List<PasienEntity>,
     onNavigateDaftarPasien: () -> Unit,
-    onNavigateActionPlan: (String) -> Unit
+    onNavigateActionPlan: (String) -> Unit,
+    onNavigatePengaturan: () -> Unit
 ) {
     val avgKepatuhan = if (pasienList.isNotEmpty()) pasienList.map { it.kepatuhanMingguan }.average().toInt() else 85
     val perluPerhatian = pasienList.filter { it.kepatuhanMingguan < 75 }
@@ -34,6 +33,15 @@ fun DokterDashboardScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Dashboard Dokter", fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = onNavigatePengaturan) {
+                        Icon(
+                            imageVector = Icons.Default.Settings,
+                            contentDescription = "Pengaturan",
+                            tint = OnSurface
+                        )
+                    }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Surface)
             )
         },

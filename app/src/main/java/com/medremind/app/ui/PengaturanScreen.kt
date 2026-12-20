@@ -8,7 +8,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -103,25 +105,33 @@ fun PengaturanScreen(
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(text = "Pengingat Jadwal Minum Obat", fontSize = 14.sp)
                         Switch(
                             checked = notifObatEnabled,
                             onCheckedChange = { notifObatEnabled = it },
-                            colors = SwitchDefaults.colors(checkedThumbColor = Primary)
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF6B7280),
+                                checkedTrackColor = Color(0xFFE5E7EB)
+                            )
                         )
                     }
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(text = "Pengingat Jadwal Kontrol (H-3 & H-1)", fontSize = 14.sp)
                         Switch(
                             checked = notifKontrolEnabled,
                             onCheckedChange = { notifKontrolEnabled = it },
-                            colors = SwitchDefaults.colors(checkedThumbColor = Primary)
+                            colors = SwitchDefaults.colors(
+                                checkedThumbColor = Color(0xFF6B7280),
+                                checkedTrackColor = Color(0xFFE5E7EB)
+                            )
                         )
                     }
                 }

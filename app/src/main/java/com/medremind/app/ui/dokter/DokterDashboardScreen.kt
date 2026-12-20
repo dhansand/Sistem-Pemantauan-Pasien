@@ -129,9 +129,15 @@ fun PasienCardItem(
                     fontWeight = FontWeight.Bold,
                     color = OnSurface
                 )
-                Spacer(modifier = Modifier.height(4.dp))
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = pasien.riwayatPenyakit,
+                    text = "${pasien.usia} Tahun · ${pasien.jenisKelamin} · Telp: ${pasien.nomorTelepon}",
+                    fontSize = 12.sp,
+                    color = TextSecondary
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "Riwayat: ${pasien.riwayatPenyakit}",
                     fontSize = 12.sp,
                     color = TextSecondary
                 )

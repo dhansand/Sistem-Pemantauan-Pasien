@@ -30,6 +30,7 @@ fun DokterActionPlanScreen(
     onNavigateInputJadwal: (String) -> Unit,
     onNavigateRiwayat: (String) -> Unit,
     onBack: () -> Unit
+
 ) {
     val pasien = pasienList.find { it.id == pasienId } ?: PasienEntity(pasienId, "Pasien", "-", "Belum ada riwayat", 80)
     val patientObat = obatList.filter { it.pasienId == pasienId }

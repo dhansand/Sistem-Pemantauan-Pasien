@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.sp
 import com.medremind.app.ui.components.PrimaryCapsuleButton
 import com.medremind.app.ui.theme.*
 
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokterKirimPengingatScreen(
@@ -96,3 +97,4 @@ fun DokterKirimPengingatScreen(
         }
     }
 }
+

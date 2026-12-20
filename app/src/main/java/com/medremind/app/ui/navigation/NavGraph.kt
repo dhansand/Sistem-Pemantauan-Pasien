@@ -232,3 +232,4 @@ fun MedRemindNavGraph(app: MedRemindApp) {
         }
     }
 }
+

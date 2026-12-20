@@ -2,7 +2,9 @@ package com.medremind.app.ui.dokter
 
 import android.content.Intent
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.*
@@ -25,6 +27,8 @@ fun DokterKirimPengingatScreen(
     val context = LocalContext.current
     var pesan by remember { mutableStateOf("Halo, mohon ingat untuk rutin minum obat sesuai jadwal hari ini ya. Jaga kesehatan!") }
     var jenisPengingat by remember { mutableStateOf("Minum Obat") }
+    var expanded by remember { mutableStateOf(false) }
+    val opsiPengingat = listOf("Minum Obat", "Jadwal Kontrol", "Anjuran Diet", "Kontrol Tekanan Darah", "Pesan Umum")
 
     Scaffold(
         topBar = {
@@ -48,7 +52,8 @@ fun DokterKirimPengingatScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .padding(16.dp),
+                .verticalScroll(rememberScrollState())
+                .padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
@@ -58,15 +63,42 @@ fun DokterKirimPengingatScreen(
                 color = OnSurface
             )
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ExposedDropdownMenuBox(
+                expanded = expanded,
+                onExpandedChange = { expanded = !expanded },
+                modifier = Modifier.fillMaxWidth()
             ) {
-                listOf("Minum Obat", "Jadwal Kontrol", "Pesan Umum").forEach { jenis ->
-                    FilterChip(
-                        selected = jenisPengingat == jenis,
-                        onClick = { jenisPengingat = jenis },
-                        label = { Text(jenis) }
-                    )
+                OutlinedTextField(
+                    value = jenisPengingat,
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text("Jenis Pengingat") },
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .menuAnchor(),
+                    shape = RoundedCornerShape(12.dp)
+                )
+                ExposedDropdownMenu(
+                    expanded = expanded,
+                    onDismissRequest = { expanded = false }
+                ) {
+                    opsiPengingat.forEach { item ->
+                        DropdownMenuItem(
+                            text = { Text(item) },
+                            onClick = {
+                                jenisPengingat = item
+                                expanded = false
+                                pesan = when (item) {
+                                    "Minum Obat" -> "Halo, mohon ingat untuk rutin minum obat sesuai jadwal hari ini ya. Jaga kesehatan!"
+                                    "Jadwal Kontrol" -> "Halo, jangan lupa jadwal kontrol kesehatan Anda terdekat. Harap hadir tepat waktu."
+                                    "Anjuran Diet" -> "Halo, mohon jaga pola makan dan kurangi konsumsi garam/gula sesuai anjuran."
+                                    "Kontrol Tekanan Darah" -> "Halo, harap lakukan pengecekan tekanan darah secara berkala dan catat hasilnya."
+                                    else -> "Halo, pesan penting dari dokter penanggung jawab Anda."
+                                }
+                            }
+                        )
+                    }
                 }
             }
 
@@ -87,7 +119,7 @@ fun DokterKirimPengingatScreen(
                 onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, "[MedRemind - Pesan Dokter]\n$pesan")
+                        putExtra(Intent.EXTRA_TEXT, "[MedRemind - Dokter: $jenisPengingat]\n$pesan")
                     }
                     val chooser = Intent.createChooser(intent, "Bagikan Pengingat")
                     context.startActivity(chooser)
@@ -97,4 +129,3 @@ fun DokterKirimPengingatScreen(
         }
     }
 }
-

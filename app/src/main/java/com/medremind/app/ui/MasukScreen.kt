@@ -396,6 +396,25 @@ fun MasukScreen(
 
                     Spacer(modifier = Modifier.height(12.dp))
 
+                    // Google Sign-In Button
+                    OutlinedButton(
+                        onClick = {
+                            if (selectedRole == "dokter") {
+                                onLoginDokter("Dr. dr. H. Hendra Sp.PD (Google)")
+                            } else {
+                                onLoginPasien(defaultPasienId)
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Masuk dengan Google", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = OnSurface)
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+
                     TextButton(
                         onClick = {
                             isRegisterMode = !isRegisterMode

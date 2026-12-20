@@ -9,7 +9,11 @@ data class PasienEntity(
     val nama: String,
     val tanggalLahir: String,
     val riwayatPenyakit: String,
-    val kepatuhanMingguan: Int
+    val kepatuhanMingguan: Int,
+    val usia: Int = 56,
+    val jenisKelamin: String = "Laki-laki",
+    val nomorTelepon: String = "081234567890",
+    val nik: String = "3271012345670001"
 )
 
 @Entity(tableName = "resep")

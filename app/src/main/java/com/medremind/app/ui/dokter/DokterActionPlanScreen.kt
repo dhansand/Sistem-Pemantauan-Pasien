@@ -3,6 +3,7 @@ package com.medremind.app.ui.dokter
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -69,9 +70,15 @@ fun DokterActionPlanScreen(
                     Column(modifier = Modifier.padding(16.dp)) {
                         Text(text = pasien.nama, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = OnSurface)
                         Spacer(modifier = Modifier.height(4.dp))
-                        Text(text = "Tanggal Lahir: ${pasien.tanggalLahir}", fontSize = 14.sp, color = TextSecondary)
+                        Text(text = "${pasien.usia} Tahun · ${pasien.jenisKelamin}", fontSize = 14.sp, color = Primary, fontWeight = FontWeight.Medium)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "Riwayat: ${pasien.riwayatPenyakit}", fontSize = 14.sp, color = OnSurface)
+                        HorizontalDivider(color = TextSecondary.copy(alpha = 0.2f))
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(text = "NIK: ${pasien.nik}", fontSize = 13.sp, color = TextSecondary)
+                        Text(text = "Tanggal Lahir: ${pasien.tanggalLahir}", fontSize = 13.sp, color = TextSecondary)
+                        Text(text = "No. Telepon: ${pasien.nomorTelepon}", fontSize = 13.sp, color = TextSecondary)
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(text = "Riwayat: ${pasien.riwayatPenyakit}", fontSize = 14.sp, color = OnSurface, fontWeight = FontWeight.Medium)
                     }
                 }
             }
@@ -84,47 +91,54 @@ fun DokterActionPlanScreen(
                 )
             }
 
+            // Horizontal Scrollable Quick Action Bar with neutral/grey outlined style matching the other buttons
             item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Text(
+                    text = "Aksi Cepat",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OnSurface
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(vertical = 4.dp)
                 ) {
-                    Button(
-                        onClick = { onNavigateInputObat(pasienId) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Primary)
-                    ) {
-                        Text("Input Obat")
+                    item {
+                        OutlinedButton(
+                            onClick = { onNavigateInputObat(pasienId) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(44.dp)
+                        ) {
+                            Text("Input Obat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = { onNavigateKirimPengingat(pasienId) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Kirim Pesan", color = Primary)
+                    item {
+                        OutlinedButton(
+                            onClick = { onNavigateKirimPengingat(pasienId) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(44.dp)
+                        ) {
+                            Text("Kirim Pesan", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
+                        }
                     }
-                }
-            }
-
-            item {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = { onNavigateInputJadwal(pasienId) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Atur Jadwal Kontrol", color = Primary)
+                    item {
+                        OutlinedButton(
+                            onClick = { onNavigateInputJadwal(pasienId) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(44.dp)
+                        ) {
+                            Text("Atur Jadwal Kontrol", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
+                        }
                     }
-                    OutlinedButton(
-                        onClick = { onNavigateRiwayat(pasienId) },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Text("Cek Riwayat", color = Primary)
+                    item {
+                        OutlinedButton(
+                            onClick = { onNavigateRiwayat(pasienId) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.height(44.dp)
+                        ) {
+                            Text("Cek Riwayat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
+                        }
                     }
                 }
             }

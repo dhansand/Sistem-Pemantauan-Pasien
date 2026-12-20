@@ -13,6 +13,9 @@ interface MedRemindDao {
     @Query("SELECT * FROM pasien")
     fun getAllPasien(): Flow<List<PasienEntity>>
 
+    @Query("SELECT COUNT(*) FROM pasien")
+    suspend fun getPasienCount(): Int
+
     @Query("SELECT * FROM pasien WHERE id = :id")
     suspend fun getPasienById(id: String): PasienEntity?
 

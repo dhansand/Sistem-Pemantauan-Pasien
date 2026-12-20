@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
         LogKonsumsiEntity::class,
         JadwalKontrolEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class MedRemindDatabase : RoomDatabase() {
@@ -37,6 +37,7 @@ abstract class MedRemindDatabase : RoomDatabase() {
                     "medremind_database"
                 )
                     .addCallback(MedRemindDatabaseCallback())
+                    .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance
                 instance
@@ -53,27 +54,50 @@ abstract class MedRemindDatabase : RoomDatabase() {
                 }
             }
 
+            override fun onOpen(db: SupportSQLiteDatabase) {
+                super.onOpen(db)
+                INSTANCE?.let { database ->
+                    CoroutineScope(Dispatchers.IO).launch {
+                        if (database.medRemindDao().getPasienCount() == 0) {
+                            populateInitialData(database.medRemindDao())
+                        }
+                    }
+                }
+            }
+
             private suspend fun populateInitialData(dao: MedRemindDao) {
                 val pasien1 = PasienEntity(
                     id = "p1",
                     nama = "Budi Santoso",
                     tanggalLahir = "12 Mei 1968",
                     riwayatPenyakit = "Diabetes Tipe 2 · Hipertensi ringan",
-                    kepatuhanMingguan = 88
+                    kepatuhanMingguan = 88,
+                    usia = 56,
+                    jenisKelamin = "Laki-laki",
+                    nomorTelepon = "081234567890",
+                    nik = "3271012345670001"
                 )
                 val pasien2 = PasienEntity(
                     id = "p2",
                     nama = "Siti Aminah",
                     tanggalLahir = "24 Agustus 1975",
                     riwayatPenyakit = "Hipertensi · Kolesterol Tinggi",
-                    kepatuhanMingguan = 92
+                    kepatuhanMingguan = 92,
+                    usia = 49,
+                    jenisKelamin = "Perempuan",
+                    nomorTelepon = "081876543210",
+                    nik = "3271023456780002"
                 )
                 val pasien3 = PasienEntity(
                     id = "p3",
                     nama = "Ahmad Hidayat",
                     tanggalLahir = "05 Januari 1982",
                     riwayatPenyakit = "Asma Bronkial",
-                    kepatuhanMingguan = 65
+                    kepatuhanMingguan = 65,
+                    usia = 43,
+                    jenisKelamin = "Laki-laki",
+                    nomorTelepon = "081398765432",
+                    nik = "3271034567890003"
                 )
 
                 dao.insertPasien(pasien1)
@@ -132,21 +156,20 @@ abstract class MedRemindDatabase : RoomDatabase() {
                         obatId = "o2",
                         pasienId = "p1",
                         waktuTerjadwal = now - 3600000 * 12,
-                        waktuAktual = 0,
-                        status = "TERLEWAT",
+                        waktuAktual = now - 3600000 * 11,
+                        status = "DIMINUM",
                         fotoBuktiUri = null
                     )
                 )
 
-                dao.insertJadwalKontrol(
-                    JadwalKontrolEntity(
-                        id = "jk1",
-                        pasienId = "p1",
-                        tanggalKontrol = now + 86400000 * 3,
-                        lokasi = "Poli Jantung & Metabolik RS Hermina",
-                        status = "AKAN_DATANG"
-                    )
+                val jadwal1 = JadwalKontrolEntity(
+                    id = "j1",
+                    pasienId = "p1",
+                    tanggalKontrol = now + 86400000 * 3,
+                    lokasi = "Poli Jantung RSUD Dr. Soetomo",
+                    status = "AKAN_DATANG"
                 )
+                dao.insertJadwalKontrol(jadwal1)
             }
         }
     }

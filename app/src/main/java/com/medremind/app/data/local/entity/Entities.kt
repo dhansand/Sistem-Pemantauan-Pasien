@@ -55,5 +55,7 @@ data class JadwalKontrolEntity(
     val pasienId: String,
     val tanggalKontrol: Long,
     val lokasi: String,
-    val status: String
+    val status: String,
+    val namaDokter: String = "Dr. dr. H. Hendra Sp.PD",
+    val sesiJam: String = "13:00 - 14:00"
 )

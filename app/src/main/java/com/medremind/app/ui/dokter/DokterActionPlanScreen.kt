@@ -1,13 +1,13 @@
 package com.medremind.app.ui.dokter
 
-
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -19,7 +19,6 @@ import com.medremind.app.data.local.entity.PasienEntity
 import com.medremind.app.ui.components.*
 import com.medremind.app.ui.theme.*
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokterActionPlanScreen(
@@ -27,11 +26,8 @@ fun DokterActionPlanScreen(
     pasienList: List<PasienEntity>,
     obatList: List<ObatEntity>,
     onNavigateInputObat: (String) -> Unit,
-    onNavigateKirimPengingat: (String) -> Unit,
-    onNavigateInputJadwal: (String) -> Unit,
     onNavigateRiwayat: (String) -> Unit,
     onBack: () -> Unit
-
 ) {
     val pasien = pasienList.find { it.id == pasienId } ?: PasienEntity(pasienId, "Pasien", "-", "Belum ada riwayat", 80)
     val patientObat = obatList.filter { it.pasienId == pasienId }
@@ -39,7 +35,7 @@ fun DokterActionPlanScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Action Plan Pasien", fontWeight = FontWeight.Bold) },
+                title = { Text("Kelola Pasien Dokter", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -78,7 +74,7 @@ fun DokterActionPlanScreen(
                         Text(text = "Tanggal Lahir: ${pasien.tanggalLahir}", fontSize = 13.sp, color = TextSecondary)
                         Text(text = "No. Telepon: ${pasien.nomorTelepon}", fontSize = 13.sp, color = TextSecondary)
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "Riwayat: ${pasien.riwayatPenyakit}", fontSize = 14.sp, color = OnSurface, fontWeight = FontWeight.Medium)
+                        Text(text = "Riwayat Penyakit: ${pasien.riwayatPenyakit}", fontSize = 14.sp, color = OnSurface, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -91,61 +87,44 @@ fun DokterActionPlanScreen(
                 )
             }
 
-            // Horizontal Scrollable Quick Action Bar with neutral/grey outlined style matching the other buttons
+            // Dokter Quick Action Buttons (Kirim Pesan & Jadwal Kontrol Removed)
             item {
                 Text(
-                    text = "Aksi Cepat",
+                    text = "Aksi Kelola Dokter",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnSurface
                 )
                 Spacer(modifier = Modifier.height(8.dp))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    item {
-                        OutlinedButton(
-                            onClick = { onNavigateInputObat(pasienId) },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.height(44.dp)
-                        ) {
-                            Text("Input Obat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
-                        }
+                    Button(
+                        onClick = { onNavigateInputObat(pasienId) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f).height(46.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = Primary)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Input Obat", fontWeight = FontWeight.Bold)
                     }
-                    item {
-                        OutlinedButton(
-                            onClick = { onNavigateKirimPengingat(pasienId) },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.height(44.dp)
-                        ) {
-                            Text("Kirim Pesan", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
-                        }
-                    }
-                    item {
-                        OutlinedButton(
-                            onClick = { onNavigateInputJadwal(pasienId) },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.height(44.dp)
-                        ) {
-                            Text("Atur Jadwal Kontrol", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
-                        }
-                    }
-                    item {
-                        OutlinedButton(
-                            onClick = { onNavigateRiwayat(pasienId) },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.height(44.dp)
-                        ) {
-                            Text("Cek Riwayat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Primary)
-                        }
+                    OutlinedButton(
+                        onClick = { onNavigateRiwayat(pasienId) },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f).height(46.dp)
+                    ) {
+                        Icon(Icons.Default.Info, contentDescription = null, tint = Primary, modifier = Modifier.size(18.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Cek Riwayat", fontWeight = FontWeight.Bold, color = Primary)
                     }
                 }
             }
 
             item {
                 Text(
-                    text = "Daftar Obat Aktif",
+                    text = "Daftar Resep & Obat Aktif",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnSurface
@@ -173,7 +152,7 @@ fun DokterActionPlanScreen(
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(text = "Dosis: ${obat.dosis} · ${obat.frekuensi}", fontSize = 14.sp, color = TextSecondary)
-                            Text(text = "Aturan: ${obat.aturanKhusus} (${obat.jamMinum})", fontSize = 14.sp, color = TextSecondary)
+                            Text(text = "Aturan: ${obat.aturanKhusus} (Jam ${obat.jamMinum})", fontSize = 14.sp, color = TextSecondary)
                         }
                     }
                 }

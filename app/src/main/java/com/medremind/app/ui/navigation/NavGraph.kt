@@ -1,6 +1,5 @@
 package com.medremind.app.ui.navigation
 
-
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -10,15 +9,14 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.medremind.app.MedRemindApp
-import com.medremind.app.ui.RoleSelectionScreen
 import com.medremind.app.ui.MasukScreen
 import com.medremind.app.ui.PengaturanScreen
+import com.medremind.app.ui.RoleSelectionScreen
 import com.medremind.app.ui.dokter.*
 import com.medremind.app.ui.pasien.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-
 
 @Composable
 fun MedRemindNavGraph(app: MedRemindApp) {
@@ -72,8 +70,6 @@ fun MedRemindNavGraph(app: MedRemindApp) {
                 pasienList = pasienList,
                 obatList = obatList,
                 onNavigateInputObat = { pId -> navController.navigate("dokter_input_obat/$pId") },
-                onNavigateKirimPengingat = { pId -> navController.navigate("dokter_kirim_pengingat/$pId") },
-                onNavigateInputJadwal = { pId -> navController.navigate("dokter_input_jadwal_kontrol/$pId") },
                 onNavigateRiwayat = { pId -> navController.navigate("dokter_riwayat/$pId") },
                 onBack = { navController.popBackStack() }
             )
@@ -93,31 +89,6 @@ fun MedRemindNavGraph(app: MedRemindApp) {
                         }
                     }
                 },
-                onBack = { navController.popBackStack() }
-            )
-        }
-        composable(
-            route = "dokter_input_jadwal_kontrol/{pasienId}",
-            arguments = listOf(navArgument("pasienId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val pasienId = backStackEntry.arguments?.getString("pasienId") ?: "p1"
-            DokterInputJadwalKontrolScreen(
-                pasienId = pasienId,
-                onSaveJadwal = { jadwal ->
-                    CoroutineScope(Dispatchers.IO).launch {
-                        repository.insertJadwalKontrol(jadwal)
-                    }
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
-        composable(
-            route = "dokter_kirim_pengingat/{pasienId}",
-            arguments = listOf(navArgument("pasienId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val pasienId = backStackEntry.arguments?.getString("pasienId") ?: "p1"
-            DokterKirimPengingatScreen(
-                pasienId = pasienId,
                 onBack = { navController.popBackStack() }
             )
         }
@@ -145,8 +116,9 @@ fun MedRemindNavGraph(app: MedRemindApp) {
                 pasienId = pasienId,
                 pasienList = pasienList,
                 obatList = obatList,
-                onNavigateActionPlan = { navController.navigate("pasien_action_plan/$pasienId") },
+                onNavigateDaftarObat = { navController.navigate("pasien_action_plan/$pasienId") },
                 onNavigateDetailResep = { navController.navigate("pasien_detail_resep/$pasienId") },
+                onNavigateJadwalKontrol = { pId -> navController.navigate("pasien_input_jadwal_kontrol/$pId") },
                 onNavigateKonfirmasiDosis = { obatId -> navController.navigate("pasien_konfirmasi_dosis/$obatId") },
                 onNavigateRiwayat = { pId -> navController.navigate("pasien_riwayat/$pId") },
                 onNavigatePengaturan = { pId, name -> navController.navigate("pengaturan/Pasien/$name/$pId@medremind.com") }
@@ -160,8 +132,22 @@ fun MedRemindNavGraph(app: MedRemindApp) {
             PasienActionPlanScreen(
                 pasienId = pasienId,
                 obatList = obatList,
-                onBack = { navController.popBackStack() },
-                onNavigateKonfirmasiDosis = { obatId -> navController.navigate("pasien_konfirmasi_dosis/$obatId") }
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = "pasien_input_jadwal_kontrol/{pasienId}",
+            arguments = listOf(navArgument("pasienId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val pasienId = backStackEntry.arguments?.getString("pasienId") ?: "p1"
+            PasienJadwalKontrolScreen(
+                pasienId = pasienId,
+                onSaveJadwal = { jadwal ->
+                    CoroutineScope(Dispatchers.IO).launch {
+                        repository.insertJadwalKontrol(jadwal)
+                    }
+                },
+                onBack = { navController.popBackStack() }
             )
         }
         composable(
@@ -232,4 +218,3 @@ fun MedRemindNavGraph(app: MedRemindApp) {
         }
     }
 }
-

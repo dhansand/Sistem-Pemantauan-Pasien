@@ -1,14 +1,17 @@
 package com.medremind.app.ui.pasien
 
+import android.content.Intent
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,14 +30,15 @@ fun PasienRiwayatKesehatanScreen(
     jadwalList: List<JadwalKontrolEntity>,
     onBack: () -> Unit
 ) {
-    val pasien = pasienList.find { it.id == pasienId } ?: pasienList.firstOrNull() ?: PasienEntity(pasienId, "Pasien", "", "Riwayat", 88)
+    val context = LocalContext.current
+    val pasien = pasienList.find { it.id == pasienId } ?: pasienList.firstOrNull() ?: PasienEntity(pasienId, "Budi Santoso", "", "Diabetes Tipe 2", 88)
     val patientLogs = logList.filter { it.pasienId == pasienId }
     val patientJadwal = jadwalList.filter { it.pasienId == pasienId }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Riwayat Kesehatan & Kepatuhan", fontWeight = FontWeight.Bold) },
+                title = { Text("Riwayat Kesehatan & Sakit", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -64,6 +68,63 @@ fun PasienRiwayatKesehatanScreen(
                 )
             }
 
+            // Button "Bagikan Laporan Kesehatan (WhatsApp/Text)"
+            item {
+                PrimaryCapsuleButton(
+                    text = "Bagikan Laporan Kesehatan (WhatsApp / Text)",
+                    onClick = {
+                        val reportText = buildString {
+                            appendLine("📋 [MedRemind - Laporan Kepatuhan & Kesehatan Pasien]")
+                            appendLine("• Nama Pasien: ${pasien.nama}")
+                            appendLine("• Usia / Gender: ${pasien.usia} Tahun (${pasien.jenisKelamin})")
+                            appendLine("• Diagnosa / Riwayat Sakit: ${pasien.riwayatPenyakit}")
+                            appendLine("• Tingkat Kepatuhan Minum Obat: ${pasien.kepatuhanMingguan}%")
+                            appendLine("• Total Catatan Konsumsi Obat: ${patientLogs.size} kali konfirmasi")
+                            if (patientJadwal.isNotEmpty()) {
+                                val latestJadwal = patientJadwal.first()
+                                appendLine("• Jadwal Kontrol Terdekat: ${latestJadwal.lokasi} (${latestJadwal.sesiJam}) - Dokter: ${latestJadwal.namaDokter}")
+                            }
+                            appendLine("\nLaporan dikirim otomatis via aplikasi MedRemind.")
+                        }
+
+                        val intent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, reportText)
+                        }
+                        val chooser = Intent.createChooser(intent, "Bagikan Laporan Kesehatan")
+                        context.startActivity(chooser)
+                    }
+                )
+            }
+
+            // 1. Current Diseases / Illness History
+            item {
+                Text(
+                    text = "Penyakit Saat Ini & Diagnosa Sakit",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OnSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardSurface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(text = "Diagnosis / Riwayat Penyakit:", fontSize = 13.sp, color = TextSecondary)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = pasien.riwayatPenyakit.ifBlank { "Tidak ada catatan riwayat penyakit khusus." },
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Primary
+                        )
+                    }
+                }
+            }
+
+            // 2. Medicine Consumption Log History
             item {
                 Text(
                     text = "Riwayat Konsumsi Obat",
@@ -103,10 +164,11 @@ fun PasienRiwayatKesehatanScreen(
                 }
             }
 
+            // 3. Patient Control Schedule History
             item {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Jadwal Kontrol Terdaftar",
+                    text = "Jadwal Kontrol Kesehatan",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnSurface
@@ -115,7 +177,7 @@ fun PasienRiwayatKesehatanScreen(
 
             if (patientJadwal.isEmpty()) {
                 item {
-                    InfoCalloutBox(text = "Belum ada jadwal kontrol yang dibuat dokter.")
+                    InfoCalloutBox(text = "Belum ada jadwal kontrol terdaftar.")
                 }
             } else {
                 items(patientJadwal) { jadwal ->
@@ -126,12 +188,15 @@ fun PasienRiwayatKesehatanScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(text = jadwal.lokasi, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = OnSurface)
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(text = "Dokter: ${jadwal.namaDokter} (${jadwal.sesiJam})", fontSize = 13.sp, color = Primary, fontWeight = FontWeight.Medium)
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = "Tanggal: ${java.text.SimpleDateFormat("dd MMM yyyy", java.util.Locale.getDefault()).format(java.util.Date(jadwal.tanggalKontrol))}",
                                 fontSize = 13.sp,
                                 color = TextSecondary
                             )
+                            Spacer(modifier = Modifier.height(4.dp))
                             StatusBadge(status = jadwal.status)
                         }
                     }

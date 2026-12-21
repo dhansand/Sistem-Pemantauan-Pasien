@@ -18,7 +18,6 @@ import com.medremind.app.data.local.entity.PasienEntity
 import com.medremind.app.ui.components.*
 import com.medremind.app.ui.theme.*
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DokterRiwayatKesehatanScreen(
@@ -30,12 +29,11 @@ fun DokterRiwayatKesehatanScreen(
 ) {
     val pasien = pasienList.find { it.id == pasienId } ?: pasienList.firstOrNull() ?: PasienEntity(pasienId, "Pasien", "", "Riwayat", 88)
     val patientLogs = logList.filter { it.pasienId == pasienId }
-    val patientJadwal = jadwalList.filter { it.pasienId == pasienId }
 
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Riwayat Kesehatan Pasien: ${pasien.nama}", fontWeight = FontWeight.Bold) },
+                title = { Text("Riwayat Kesehatan: ${pasien.nama}", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(
@@ -69,9 +67,37 @@ fun DokterRiwayatKesehatanScreen(
                 }
             }
 
+            // 1. Riwayat Penyakit Pasien Saat Ini
             item {
                 Text(
-                    text = "Riwayat Konfirmasi Konsumsi Obat",
+                    text = "Riwayat Penyakit & Diagnosa Pasien",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = OnSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = CardDefaults.cardColors(containerColor = CardSurface)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Text(text = "Diagnosa / Riwayat Sakit Saat Ini:", fontSize = 13.sp, color = TextSecondary)
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = pasien.riwayatPenyakit.ifBlank { "Belum ada riwayat penyakit tercatat." },
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Primary
+                        )
+                    }
+                }
+            }
+
+            // 2. Riwayat Obat / Konfirmasi Konsumsi
+            item {
+                Text(
+                    text = "Riwayat Konsumsi Obat Pasien",
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold,
                     color = OnSurface

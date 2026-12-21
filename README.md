@@ -43,6 +43,16 @@ Aplikasi Android berbasis **Jetpack Compose** dan **Material 3** yang dirancang 
 4. **Jalankan Aplikasi**: Pilih emulator atau perangkat fisik Android (Min SDK 26, Target SDK 35), lalu klik tombol **Run**.
 
 ---
+📊 Diagram Sistem
+1. Alur Aplikasi
+
+Setelah aplikasi dibuka, pengguna memilih peran (Dokter atau Pasien). Setiap peran memiliki alur layar sendiri, dan keduanya menggunakan data yang sama pada Room Database lokal. Tombol Kirim Pengingat pada sisi dokter menyampaikan instruksi ke pasien.
+
+Alur Aplikasi MedRemind
+
+
+
+---
 
 ## 📂 Struktur Proyek
 

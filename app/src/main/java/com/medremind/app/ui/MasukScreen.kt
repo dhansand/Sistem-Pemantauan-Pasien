@@ -1,5 +1,6 @@
 package com.medremind.app.ui
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -8,12 +9,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.medremind.app.R
 import com.medremind.app.data.local.entity.PasienEntity
 import com.medremind.app.ui.components.PrimaryCapsuleButton
 import com.medremind.app.ui.theme.*
@@ -410,7 +413,18 @@ fun MasukScreen(
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text("Masuk dengan Google", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = OnSurface)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
+                        ) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_google),
+                                contentDescription = "Google Logo",
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Text("Masuk dengan Google", fontWeight = FontWeight.Medium, fontSize = 14.sp, color = OnSurface)
+                        }
                     }
 
                     Spacer(modifier = Modifier.height(12.dp))

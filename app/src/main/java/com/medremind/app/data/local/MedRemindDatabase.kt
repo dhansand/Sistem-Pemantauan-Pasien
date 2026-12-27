@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
         LogKonsumsiEntity::class,
         JadwalKontrolEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class MedRemindDatabase : RoomDatabase() {
